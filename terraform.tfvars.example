@@ -1,0 +1,31 @@
+# terraform.tfvars.example
+# -----------------------------------------------------------------------------
+# MODELO. Copie para "terraform.tfvars" e preencha com SEUS valores:
+#     cp terraform.tfvars.example terraform.tfvars
+# O arquivo real (terraform.tfvars) é ignorado pelo Git (contém segredos).
+# -----------------------------------------------------------------------------
+
+# --- Credenciais OCI (Console: Identity > Users > API Keys) ---
+tenancy_ocid     = "ocid1.tenancy.oc1..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+user_ocid        = "ocid1.user.oc1..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+fingerprint      = "00:11:22:33:44:55:66:77:88:99:aa:bb:cc:dd:ee:ff"
+private_key_path = "~/.oci/oci_api_key.pem"
+region           = "us-ashburn-1" # ex.: us-ashburn-1, sa-saopaulo-1
+
+# Compartment onde criar os recursos (pode ser o próprio tenancy_ocid = raiz)
+compartment_ocid = "ocid1.tenancy.oc1..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# --- Instância (já no máximo do Free Tier ARM A1.Flex) ---
+instance_ocpus      = 4
+instance_memory_gb  = 24
+boot_volume_size_gb = 200
+
+# Availability Domain: comece em 0. Se der "out of capacity", tente 1 ou 2.
+ad_index = 0
+
+# --- Segurança (CIDR liberado) ---
+# Restrinja ao SEU IP/32 (ex.: "203.0.113.5/32"). "0.0.0.0/0" = qualquer IP.
+ssh_ingress_cidr   = "0.0.0.0/0"
+# Painel do Coolify (8000). Atenção: restringir a /32 quebra o webhook de
+# auto-deploy do GitHub — veja a seção de Segurança no README.
+panel_ingress_cidr = "0.0.0.0/0"

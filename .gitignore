@@ -1,0 +1,39 @@
+# =============================================================================
+# SEGREDOS — NUNCA versionar
+# =============================================================================
+# Valores reais (OCIDs, fingerprint, caminhos, IPs). Use o .example como modelo.
+terraform.tfvars
+*.auto.tfvars
+
+# Chaves SSH geradas pelo Terraform (a privada é secreta!)
+coolify_ssh_key
+coolify_ssh_key.pub
+*.pem
+
+# Estado do Terraform — contém a chave SSH privada e dados sensíveis em texto puro
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# =============================================================================
+# ARTEFATOS LOCAIS — não precisam ir pro repositório
+# =============================================================================
+# Plugins/providers baixados (recriados com 'terraform init')
+.terraform/
+
+# Arquivos de override locais
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Config pessoal do Terraform CLI
+.terraformrc
+terraform.rc
+
+# =============================================================================
+# RECOMENDADO COMMITAR (deixe FORA do ignore):
+#   main.tf, variables.tf, outputs.tf, cloud-init.yaml,
+#   terraform.tfvars.example, README.md, .terraform.lock.hcl
+# =============================================================================

@@ -1,0 +1,40 @@
+#cloud-config
+# =============================================================================
+# cloud-init: executado UMA vez, no primeiro boot, com privilégios de root.
+# =============================================================================
+
+package_update: true  # roda "apt update"
+package_upgrade: true # atualiza pacotes (segurança)
+
+packages:
+  - curl # necessário para baixar o instalador do Coolify
+  - ca-certificates
+
+# write_files: cria um script auxiliar para abrir o firewall interno do Ubuntu.
+# IMPORTANTE: as imagens Ubuntu da Oracle vêm com iptables BLOQUEANDO tudo
+# menos a porta 22. Sem isso, 80/443/8000 ficam inacessíveis MESMO com a
+# Security List liberada na OCI.
+write_files:
+  - path: /opt/open-firewall.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -e
+      # Insere regras ACCEPT ANTES das regras REJECT padrão da Oracle (-I = insert no topo)
+      iptables -I INPUT 1 -p tcp --dport 80   -j ACCEPT
+      iptables -I INPUT 1 -p tcp --dport 443  -j ACCEPT
+      iptables -I INPUT 1 -p tcp --dport 8000 -j ACCEPT
+      # Persiste as regras para sobreviverem a reboots
+      apt-get install -y netfilter-persistent iptables-persistent
+      netfilter-persistent save
+
+runcmd:
+  # 1) Abre o firewall interno
+  - bash /opt/open-firewall.sh
+
+  # 2) Instala o Coolify (instalador oficial). Ele já instala o Docker e tudo.
+  #    'sudo bash' porque o Coolify exige privilégios de root.
+  - curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash
+
+  # 3) Marca o fim no log para você conferir via SSH (tail -f /var/log/cloud-init-output.log)
+  - echo "===== COOLIFY INSTALL FINALIZADO =====" >> /var/log/coolify-setup.log
